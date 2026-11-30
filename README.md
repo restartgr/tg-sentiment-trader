@@ -17,9 +17,9 @@
 
 > 阈值都可在 `.env` 调（见下方配置）。轻量评分负责决定是否进入复核；深度分析完成后会按最终分数重新确认档位，避免低分结果误挂监控区。
 
-### 实时告警：只推夸张的
+### 实时告警：深度复核达到门槛才推送
 
-每批结果都会落库（Dashboard 可看），但只有深度复核后 `|score| >= ALERT_MIN_ABS_SCORE`(默认 0.8) 或 `heat >= ALERT_MIN_HEAT`(默认 0.85) 才推送。同一个群 `ALERT_COOLDOWN_MINUTES`(默认 30) 分钟内只推一次，除非这次强度比上次高出 `ALERT_ESCALATION_DELTA`(默认 0.05)。冷却状态在内存里，重启清零。
+每批结果都会落库（Dashboard 可看），但只有深度复核后 `|score| >= ALERT_MIN_ABS_SCORE`(默认 0.5) 或 `heat >= ALERT_MIN_HEAT`(默认 0.85) 才推送。同一个群 `ALERT_COOLDOWN_MINUTES`(默认 30) 分钟内只推一次，除非这次强度比上次高出 `ALERT_ESCALATION_DELTA`(默认 0.05)。冷却状态在内存里，重启清零。
 
 推送出口：配置了 `TELEGRAM_BOT_TOKEN` 就由自建 Bot 私聊推给你（手机会响铃；需先给 bot 发一次 `/start`，chat_id 用 `TG_MY_USER_ID`）；没配则退回「已保存消息」。日报、发言追踪、排行榜等定时报告和分析失败通知走同一出口，长文本会自动分段。
 

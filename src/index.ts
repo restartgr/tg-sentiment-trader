@@ -295,7 +295,7 @@ async function main() {
 
   const messageBuffers = new Map<string, BufferedMessage[]>();
 
-  // 实时告警：只推"夸张"的批次，其余只落库。冷却状态在内存里，重启后清零。
+  // 实时告警：深度复核达到门槛才推送，其余只落库。冷却状态在内存里，重启后清零。
   const alertBot: BotTarget | null = getBotTarget();
   const lastAlerts = new Map<string, LastAlert>();
   const groupLabels = new Map<string, string>(

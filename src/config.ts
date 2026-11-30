@@ -85,7 +85,7 @@ export const config = {
     // 纯烈度告警的推送门槛：finalHeat >= 此值才推送"情绪过热"摘要（低于则只落库+日志）。
     heatPushThreshold: parseFloatEnv("HEAT_PUSH_THRESHOLD", 0.8),
     // 实时告警门槛：深度复核后 |score| >= 此值或 heat >= ALERT_MIN_HEAT 才推送，其余只落库。
-    alertMinAbsScore: parseFloatEnv("ALERT_MIN_ABS_SCORE", 0.8),
+    alertMinAbsScore: parseFloatEnv("ALERT_MIN_ABS_SCORE", 0.5),
     alertMinHeat: parseFloatEnv("ALERT_MIN_HEAT", 0.85),
     // 同一个群的告警冷却（分钟）；冷却期内强度比上次高出 ALERT_ESCALATION_DELTA 才再推。
     alertCooldownMinutes: parseFloatEnv("ALERT_COOLDOWN_MINUTES", 30),

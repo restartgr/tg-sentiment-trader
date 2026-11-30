@@ -1,5 +1,5 @@
-// 实时告警闸门（纯函数）：所有批次照常落库，只有"夸张"的才推送。
-// - 极端：深度复核后 |score| >= minAbsScore 或 heat >= minHeat；
+// 实时告警闸门（纯函数）：所有批次照常落库，达到推送门槛才通知。
+// - 门槛：深度复核后 |score| >= minAbsScore 或 heat >= minHeat；
 // - 冷却：同一个群在 cooldown 内只推一次，除非这次比上次推送的更极端。
 import { emotionIntensity } from "./routing";
 
