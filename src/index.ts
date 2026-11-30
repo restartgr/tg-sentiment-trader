@@ -27,11 +27,10 @@ import {
   normalizeTelegramId,
   readSessionString,
   resolveGroup,
-  sendToSavedMessages,
 } from "./telegram-utils";
 import { runUserReport } from "./user-report";
 import { decideAlert, LastAlert } from "./alert-gate";
-import { BotTarget, sendAlert, startCallbackPoller } from "./bot-notify";
+import { BotTarget, getBotTarget, sendAlert, sendReport, startCallbackPoller } from "./bot-notify";
 import { handleAliasCallback, resendStalePendingAliases } from "./alias-learning";
 import {
   buildMarketCheck,
@@ -297,9 +296,7 @@ async function main() {
   const messageBuffers = new Map<string, BufferedMessage[]>();
 
   // 实时告警：只推"夸张"的批次，其余只落库。冷却状态在内存里，重启后清零。
-  const alertBot: BotTarget | null = config.telegram.botToken
-    ? { token: config.telegram.botToken, chatId: config.telegram.myUserId.toString() }
-    : null;
+  const alertBot: BotTarget | null = getBotTarget();
   const lastAlerts = new Map<string, LastAlert>();
   const groupLabels = new Map<string, string>(
     targetGroupEntities.map((e: any) => [
@@ -682,7 +679,7 @@ async function main() {
       // 不把解析失败当成中性数据：明确报错，不产生假的情绪读数。
       console.error("批量分析失败:", err);
       try {
-        await sendToSavedMessages(
+        await sendReport(
           client,
           `⚠️ 本批情绪分析失败，已跳过（不计入情绪读数）。\n原因：${reason}`,
         );

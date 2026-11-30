@@ -43,7 +43,7 @@ export const config = {
     // 你自己的 Telegram user ID（用于接收提醒）
     myUserId: parseIntEnv("TG_MY_USER_ID"),
     bombTarget: process.env.TG_BOMB_TARGET ?? "",
-    // 实时告警 bot（@BotFather 创建）；留空则告警退回「已保存消息」。
+    // 实时告警 bot（@BotFather 创建）；留空则所有推送退回「已保存消息」。
     // 需先在 TG 里给 bot 发一次 /start，bot 才能私聊你（chat_id 即 TG_MY_USER_ID）。
     botToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
     // 发言追踪：要单独追踪的群成员数字 user ID（逗号分隔），用于 pnpm user-report

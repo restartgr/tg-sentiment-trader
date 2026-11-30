@@ -1,8 +1,10 @@
-// 实时告警出口：配置了 TELEGRAM_BOT_TOKEN 就用自建 bot 私聊推给自己（手机会响），
+// 统一输出出口：配置了 TELEGRAM_BOT_TOKEN 就用自建 bot 私聊推给自己（手机会响），
 // 否则退回「已保存消息」。两者都只发给自己，不会进任何群。
 import net from "node:net";
 import { TelegramClient } from "telegram";
+import { config } from "./config";
 import { sendToSavedMessages } from "./telegram-utils";
+import { splitForTelegram } from "./user-report-format";
 
 const TG_MESSAGE_LIMIT = 4096;
 
@@ -129,6 +131,24 @@ export function startCallbackPoller(
     }
   };
   void loop();
+}
+
+// 从配置得到自建 bot 目标；没配 TELEGRAM_BOT_TOKEN 时返回 null（退回已保存消息）。
+export function getBotTarget(): BotTarget | null {
+  return config.telegram.botToken
+    ? { token: config.telegram.botToken, chatId: config.telegram.myUserId.toString() }
+    : null;
+}
+
+// 日报/发言追踪等长文本：按 Telegram 上限分段后逐条发送，避免 Bot 侧被截断。
+export async function sendReport(
+  client: TelegramClient,
+  text: string,
+  bot: BotTarget | null = getBotTarget(),
+): Promise<void> {
+  for (const chunk of splitForTelegram(text)) {
+    await sendAlert(client, bot, chunk);
+  }
 }
 
 export async function sendAlert(

@@ -1,3 +1,4 @@
+import { sendReport } from "./bot-notify";
 import { config } from "./config";
 import { analyzeBombUser, BombResult } from "./analyzer";
 import {
@@ -7,7 +8,6 @@ import {
   formatJSTTime,
   readSessionString,
   resolveGroup,
-  sendToSavedMessages,
   todayJSTStart,
 } from "./telegram-utils";
 
@@ -107,8 +107,8 @@ async function main() {
       console.log(report);
       console.log("─".repeat(50));
 
-      await sendToSavedMessages(client, report);
-      console.log(`\n✅ 报告已发送到「已保存消息」`);
+      await sendReport(client, report);
+      console.log(`\n✅ 报告已发送`);
     } catch (err) {
       console.error("分析失败:", err);
     }
