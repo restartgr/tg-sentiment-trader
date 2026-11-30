@@ -1,5 +1,6 @@
 import type { TelegramClient } from "telegram";
 import { analyzeUserStocks } from "./analyzer";
+import { sendReport } from "./bot-notify";
 import { config } from "./config";
 import {
   createTelegramClient,
@@ -9,7 +10,6 @@ import {
   getSenderName,
   readSessionString,
   resolveGroup,
-  sendToSavedMessages,
   todayJSTStart,
 } from "./telegram-utils";
 import {
@@ -18,7 +18,6 @@ import {
   formatRawMessages,
   formatUserReport,
   parseCliArgs,
-  splitForTelegram,
   type ReportWindow,
   type UserMessage,
 } from "./user-report-format";
@@ -26,12 +25,6 @@ import {
 export interface UserReportOptions {
   since: string; // HH:MM JST
   until?: string; // HH:MM JST，缺省为当前时刻
-}
-
-async function sendChunks(client: TelegramClient, text: string): Promise<void> {
-  for (const chunk of splitForTelegram(text)) {
-    await sendToSavedMessages(client, chunk);
-  }
 }
 
 // 拉取所有目标群里指定用户在窗口内的发言（按时间升序）。
@@ -85,7 +78,7 @@ export async function runUserReport(
       const name = displayName ?? userId;
 
       if (messages.length === 0) {
-        await sendToSavedMessages(client, formatNoMessages(name, dateLabel, window));
+        await sendReport(client, formatNoMessages(name, dateLabel, window));
         console.log(`   ${name} 无发言，已发送提示`);
         continue;
       }
@@ -94,9 +87,9 @@ export async function runUserReport(
       const result = await analyzeUserStocks(messages, name);
       const report = formatUserReport(result, name, dateLabel, window, messages.length);
       console.log("\n" + "─".repeat(50) + "\n" + report + "\n" + "─".repeat(50));
-      await sendChunks(client, report);
-      await sendChunks(client, formatRawMessages(messages));
-      console.log(`   ✅ ${name} 发言追踪已发送到「已保存消息」`);
+      await sendReport(client, report);
+      await sendReport(client, formatRawMessages(messages));
+      console.log(`   ✅ ${name} 发言追踪已发送`);
     } catch (error) {
       console.error(`发言追踪失败 ${userId}:`, error);
     }

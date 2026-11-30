@@ -1,4 +1,5 @@
 import { analyzeDailySummary, DailySummaryResult } from "./analyzer";
+import { sendReport } from "./bot-notify";
 import { config } from "./config";
 import { evaluatePendingOutcomes } from "./signals-io";
 import { buildBenchmarkMarketContext } from "./market-data";
@@ -12,7 +13,6 @@ import {
   isOwnMessage,
   readSessionString,
   resolveGroup,
-  sendToSavedMessages,
   todayJSTRange,
 } from "./telegram-utils";
 
@@ -156,8 +156,8 @@ async function main(): Promise<void> {
       console.log("\n" + "─".repeat(50));
       console.log(report);
       console.log("─".repeat(50));
-      await sendToSavedMessages(client, report);
-      console.log(`✅ ${group} 的今日综合总结已发送到「已保存消息」`);
+      await sendReport(client, report);
+      console.log(`✅ ${group} 的今日综合总结已发送`);
     } catch (error) {
       console.error(`${group} 今日总结失败:`, error);
     }

@@ -1,3 +1,4 @@
+import { sendReport } from "./bot-notify";
 import { config } from "./config";
 import { analyzePanicHype, PanicHypeResult } from "./analyzer";
 import {
@@ -8,7 +9,6 @@ import {
   inJSTTradingHours,
   readSessionString,
   resolveGroup,
-  sendToSavedMessages,
   todayJSTRange,
 } from "./telegram-utils";
 
@@ -82,8 +82,8 @@ async function main() {
       console.log(report);
       console.log("─".repeat(50));
 
-      await sendToSavedMessages(client, report);
-      console.log(`\n✅ 排行榜已发送到「已保存消息」`);
+      await sendReport(client, report);
+      console.log(`\n✅ 排行榜已发送`);
     } catch (err) {
       console.error("分析失败:", err);
     }
