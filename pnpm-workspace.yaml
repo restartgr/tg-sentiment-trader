@@ -1,9 +1,16 @@
 packages:
   - web
 
+# pnpm 11+ 默认拒绝依赖的构建脚本：只放行真正需要原生编译/二进制的包。
 allowBuilds:
-  bufferutil: set this to true or false
-  core-js: set this to true or false
-  es5-ext: set this to true or false
-  esbuild: set this to true or false
-  utf-8-validate: set this to true or false
+  better-sqlite3: true
+  esbuild: true
+  bufferutil: false
+  core-js: false
+  es5-ext: false
+  utf-8-validate: false
+
+# pnpm 10 兼容（本地开发机）
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
